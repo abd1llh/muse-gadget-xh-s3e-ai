@@ -1,0 +1,4 @@
+*.bin
+*token*
+sdkconfig
+build*/

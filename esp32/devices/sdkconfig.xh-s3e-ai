@@ -1,0 +1,84 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# XH-S3E-AI V1.0 (sold as "MINI ESP32-S3-N16R8"): a 39x26 mm purple
+# ESP32-S3 board with 16 MB flash and 8 MB octal PSRAM, native USB-C
+# (the S3's own USB-Serial-JTAG), an onboard I2S microphone and speaker
+# amplifier, a WS2812 LED on GPIO48, BOOT on GPIO0, volume keys on
+# GPIO40 (up) and GPIO39 (down), and a 0.96 inch SSD1306 128x64 OLED on
+# I2C (SDA GPIO41, SCL GPIO42, address 0x3C). It ships with Xiaozhi
+# firmware; flashing this build replaces it. Load last, after
+# sdkconfig.defaults (see README.md in this directory).
+#
+# Sources: the seller's product document for the module (ESP32-S3-N16R8,
+# 16 MB flash, 8 MB PSRAM, board size); xiaozhi-esp32's
+# bread-compact-wifi board (github.com/78/xiaozhi-esp32,
+# main/boards/bread-compact-wifi/config.h), whose pin map this board
+# follows (mic I2S WS4/SCK5/DIN6, speaker I2S DOUT7/BCLK15/LRCK16, LED
+# GPIO48, OLED I2C 41/42, DISPLAY_MIRROR_X/Y set); ESPGeiger's dedicated
+# xh_s3e environment (github.com/steadramon/ESPGeiger) cross-confirms
+# the board identity and pins.
+#
+# It overrides the ESP32-C5 assumptions in sdkconfig.defaults; C5-only
+# options there are ignored for this target.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_MUSE_DEVICE_MODEL_ID="muse-gadget-xh-s3e-ai"
+CONFIG_MUSE_DEVICE_MODEL_NAME="XH-S3E-AI (ESP32-S3-N16R8)"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# The OLED shows the status and the agent's name as text (the same text
+# backend as the C3 OLED board, at this board's full 128x64). The
+# board's WS2812 on GPIO48 is not driven in this profile: the backend
+# choice is exclusive, and the screen is the status display.
+CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306=y
+# Advertises as MuseGadget-Oled-XXXXXX, like the C3 OLED board.
+CONFIG_HOMEHUB_BLE_NAME_SUFFIX="-Oled"
+# BOOT button, active low: confirms pairing, and holds for push-to-talk.
+CONFIG_HOMEHUB_BUTTON_GPIO=0
+CONFIG_HOMEHUB_BUTTON_LABEL="BOOT"
+
+# Push-to-talk voice notes on BOOT through the board's own I2S mic and
+# speaker amplifier (main/voice_board_xh_s3e_ai.c). There is no codec
+# chip: the ESP32-S3 is the I2S clock master for both directions.
+CONFIG_HOMEHUB_VOICE=y
+CONFIG_HOMEHUB_VOICE_BOARD_XH_S3E_AI=y
+
+# Live voice calls beside voice notes: a tap on BOOT starts a call and
+# Muse's speech plays on the board's speaker (the reply path voice
+# notes cannot use: the session paces note replies as silence, and
+# start_tts in muse_chat_session.cpp is a bring-your-own TTS plug-in).
+# This board has no echo cancellation, so calls stay half duplex: the
+# mic is shut while Muse talks. Needs the VM to accept voice calls
+# from this gadget's credentials.
+CONFIG_MUSE_REALTIME_VOICE=y
+
+# 16 MB flash, dual I/O. The default partitions.csv (dual OTA slots)
+# fits, as on the Home Assistant Voice PE.
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# Octal PSRAM holds the TLS buffers, the tunnel and the audio buffers.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_MODE_QUAD=n
+CONFIG_SPIRAM_SPEED_80M=y
+
+# The USB-C port goes straight to the chip's USB Serial/JTAG.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# The BLE controller already takes ~70 KB of internal RAM on the S3; keep
+# the NimBLE host's allocations in PSRAM so pairing has room.
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y

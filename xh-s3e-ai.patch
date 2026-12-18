@@ -1,0 +1,583 @@
+diff --git a/esp32/AGENTS.md b/esp32/AGENTS.md
+index 21c93ad..f7c6078 100644
+--- a/esp32/AGENTS.md
++++ b/esp32/AGENTS.md
+@@ -53,6 +53,7 @@ before adding a feature to one.
+ | Waveshare ESP32-C6-LCD-1.47 | `esp32c6` | `devices/sdkconfig.waveshare-c6-lcd-147` | `tools/board.sh waveshare-c6-lcd-147` |
+ | ESP32-2432S028 Cheap Yellow Display (experimental) | `esp32` | `devices/sdkconfig.esp32-2432s028` | `tools/board.sh esp32-2432s028` |
+ | ESP32-C3 with 0.42" OLED | `esp32c3` | `devices/sdkconfig.c3-oled-042` | `tools/board.sh c3-oled-042` |
++| XH-S3E-AI (MINI ESP32-S3-N16R8) | `esp32s3` | `devices/sdkconfig.xh-s3e-ai` | `tools/board.sh xh-s3e-ai` |
+ | M5Stack CoreMatrix | `esp32c61` | `devices/sdkconfig.m5stack-corematrix` | `tools/board.sh m5stack-corematrix` |
+ | Waveshare ESP32-S3-1.54inch-ePaper V2 | `esp32s3` | `devices/sdkconfig.waveshare-s3-epaper-154` | `tools/board.sh waveshare-s3-epaper-154` |
+ | Waveshare ESP32-S3-ePaper-1.54G | `esp32s3` | `devices/sdkconfig.waveshare-s3-epaper-154g` | `tools/board.sh waveshare-s3-epaper-154g` |
+diff --git a/esp32/README.md b/esp32/README.md
+index 3ba8248..51a4cf5 100644
+--- a/esp32/README.md
++++ b/esp32/README.md
+@@ -287,6 +287,7 @@ serial logs because its vendor LED ring is not a Muse status indicator.
+ | Waveshare ESP32-C6-LCD-1.47 | Status on screen, images | `tools/board.sh waveshare-c6-lcd-147 build` |
+ | ESP32-2432S028 Cheap Yellow Display (experimental) | Status on screen, images | `tools/board.sh esp32-2432s028 build` |
+ | ESP32-C3 with 0.42" OLED | Status and agent name as text | `tools/board.sh c3-oled-042 build` |
++| XH-S3E-AI (MINI ESP32-S3-N16R8) | Status and agent name as text on a 128x64 OLED, push-to-talk | `tools/board.sh xh-s3e-ai build` |
+ | M5Stack CoreMatrix | Status and 1-bit images on a 16×16 white LED matrix, and a button | `tools/board.sh m5stack-corematrix build` |
+ | Seeed SenseCAP Indicator | Status on a 4" screen, images | `tools/board.sh sensecap-indicator build` |
+ | Waveshare ESP32-S3-1.54inch-ePaper V2 | Status on a 1.54" e-paper, black and white | `tools/board.sh waveshare-s3-epaper-154 build` |
+diff --git a/esp32/devices/AGENTS.md b/esp32/devices/AGENTS.md
+index ab07184..65482a3 100644
+--- a/esp32/devices/AGENTS.md
++++ b/esp32/devices/AGENTS.md
+@@ -57,6 +57,7 @@ code for it. Clone the repo rather than reading it on the web, and search it.
+ | Guition JC3248W535 | No vendor repo. [me-processware/JC3248W535-Driver](https://github.com/me-processware/JC3248W535-Driver), [sirisakG2/JC3248W535C](https://github.com/sirisakG2/JC3248W535C) | `src/JC3248W535_Display.h` and `src/JC3248W535_Touch.h` in the driver for the LCD and touch pins and the touch read command; the notes repo for the audio pins and USB. Arduino_GFX's `Arduino_AXS15231B.h` for the panel's init sequence. |
+ | VN ESP32-S3 1.83-inch NV3023 | [TienHuyIoT/xiaozhi-esp32_vietnam](https://github.com/TienHuyIoT/xiaozhi-esp32_vietnam) | `main/boards/xiaozhi-ai-iot-vietnam-1st/`: `config.h` for pins, the `.cc` for the NV3023 init table and the codecs (`BoxAudioCodec`), `power_manager.h` for the battery. `xingzhi-cube-1.83tft-wifi/` has the same panel. |
+ | Home Assistant Voice Preview Edition | [esphome/home-assistant-voice-pe](https://github.com/esphome/home-assistant-voice-pe) | `home-assistant-voice.yaml`, its ESPHome config. |
++| XH-S3E-AI (MINI ESP32-S3-N16R8) | [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32), the firmware it ships with | `main/boards/bread-compact-wifi/config.h` for the pin map this board follows (mic and speaker I2S, OLED I2C, LED, buttons, OLED mirror flags), `main/audio/codecs/no_audio_codec.cc` for how its codec-less simplex I2S is driven. [ESPGeiger's](https://github.com/steadramon/ESPGeiger) `xh_s3e` environment cross-confirms the board identity. |
+ | Elecrow CrowPanel Advance 4.3 V1.3 | [Elecrow-RD/CrowPanel-Advance-4.3-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480](https://github.com/Elecrow-RD/CrowPanel-Advance-4.3-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480) | `factory_sourcecode/LovyanGFX_Driver.h` for RGB and touch pins; `Eagle_SCH&PCB/1.3/readme.md` for STC8 commands and GT911 recovery. |
+ | Freenove FNK0104B | [Freenove/Freenove_ESP32_S3_Display](https://github.com/Freenove/Freenove_ESP32_S3_Display) | `Tutorial_With_Touch/Sketches/`: `Sketch_07.1_Music` (ES8311 + I2S pins), `Sketch_11.1_Touch` (FT6336U), `Sketch_05.1_Battery_Voltage` (battery divider), `Sketch_02.1_LedPixel` (WS2812 pin). `Libraries/FNK0104AB/` has the TFT_eSPI setup with the display pins. |
+ | Waveshare ESP32-S3-Touch-LCD-7 | [waveshareteam/ESP32-S3-Touch-LCD-7](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7), [waveshareteam/waveshare_boards](https://github.com/waveshareteam/waveshare_boards) | `examples/ESP-IDF/09_lvgl_v9_demo/components/waveshare_rgb_lcd_port.[ch]` for RGB timing, GT911 reset and CH422G output; `boards/esp32_s3_touch_lcd_7/` for the pin map. |
+diff --git a/esp32/devices/README.md b/esp32/devices/README.md
+index 68925bf..41ec200 100644
+--- a/esp32/devices/README.md
++++ b/esp32/devices/README.md
+@@ -37,6 +37,7 @@ session to Muse. The rest depends on the hardware.
+ | **Waveshare ESP32-C6-LCD-1.47** | ESP32-C6 | 1.47" 172×320 LCD (ST7789) | 4 MB / none | [Waveshare wiki](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | [Waveshare](https://www.waveshare.com/esp32-c6-lcd-1.47.htm) |
+ | **ESP32-2432S028 Cheap Yellow Display** (experimental) | ESP32 | 2.8" 240×320 LCD | 4 MB / none | — | [AliExpress](https://www.aliexpress.com/wholesale?SearchText=ESP32-2432S028) |
+ | **ESP32-C3 with 0.42" OLED** | ESP32-C3 | 0.42" 72×40 OLED (SSD1306), text only | 4 MB / none | — | — |
++| **XH-S3E-AI (MINI ESP32-S3-N16R8)** | ESP32-S3 | 0.96" 128×64 OLED (SSD1306), text only | 16 MB / 8 MB | [xiaozhi-esp32 bread-compact-wifi](https://github.com/78/xiaozhi-esp32/tree/main/main/boards/bread-compact-wifi) | — |
+ | **M5Stack CoreMatrix** | ESP32-C61 | 16×16 white TM1680 LED matrix | 16 MB / 8 MB | [M5 docs](https://docs.m5stack.com/en/core/CoreMatrix), [setup](m5stack-corematrix.md) | — |
+ | **Seeed SenseCAP Indicator** | ESP32-S3 | 4" 480×480 LCD | 8 MB / 8 MB | [Seeed wiki](https://wiki.seeedstudio.com/SenseCAP_Indicator_Get_Started/) | [Seeed Studio](https://www.seeedstudio.com/SenseCAP-Indicator-D1-p-5643.html) |
+ | **Waveshare ESP32-S3-1.54inch-ePaper V2** | ESP32-S3 | 1.54" 200×200 black and white e-paper (SSD1681) | 8 MB / 8 MB | [Waveshare wiki](https://www.waveshare.com/wiki/ESP32-S3-1.54inch-ePaper) | [Waveshare](https://www.waveshare.com/esp32-s3-1.54inch-epaper.htm) |
+@@ -1015,6 +1016,7 @@ board's overlays, in order:
+ | [OLIGHKER-ESP32-AIO-01-EPD420-4C-MUSE](olighker-esp32-aio-01-epd420-4c-muse.md) | `esp32` | [`devices/sdkconfig.olighker-esp32-aio-01-epd420-4c-muse`](sdkconfig.olighker-esp32-aio-01-epd420-4c-muse) | `tools/board.sh olighker-esp32-aio-01-epd420-4c-muse build` |
+ | ESP32-2432S028 CYD | `esp32` | [`devices/sdkconfig.esp32-2432s028`](sdkconfig.esp32-2432s028) | `tools/board.sh esp32-2432s028 build` |
+ | ESP32-C3 with 0.42" OLED | `esp32c3` | [`devices/sdkconfig.c3-oled-042`](sdkconfig.c3-oled-042) | `tools/board.sh c3-oled-042 build` |
++| XH-S3E-AI | `esp32s3` | [`devices/sdkconfig.xh-s3e-ai`](sdkconfig.xh-s3e-ai) | `tools/board.sh xh-s3e-ai build` |
+ | M5Stack CoreMatrix | `esp32c61` | [`devices/sdkconfig.m5stack-corematrix`](sdkconfig.m5stack-corematrix) | `tools/board.sh m5stack-corematrix build` |
+ | Seeed SenseCAP Indicator | `esp32s3` | [`devices/sdkconfig.sensecap-indicator`](sdkconfig.sensecap-indicator) | `tools/board.sh sensecap-indicator build` |
+ | Waveshare S3 ePaper 1.54 | `esp32s3` | [`devices/sdkconfig.waveshare-s3-epaper-154`](sdkconfig.waveshare-s3-epaper-154) | `tools/board.sh waveshare-s3-epaper-154 build` |
+diff --git a/esp32/main/Kconfig.projbuild b/esp32/main/Kconfig.projbuild
+index dd0fac0..a6c7895 100644
+--- a/esp32/main/Kconfig.projbuild
++++ b/esp32/main/Kconfig.projbuild
+@@ -196,11 +196,11 @@ menu "ESP32 Device SDK"
+ 
+     config HOMEHUB_SHOW_AGENT_NAME
+         bool "Show the agent's name on the display"
+-        default y if HOMEHUB_DISPLAY || HOMEHUB_LED_BACKEND_C3_SSD1306
++        default y if HOMEHUB_DISPLAY || HOMEHUB_LED_BACKEND_C3_SSD1306 || HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+         help
+             After the device registers, fetch GET /api/gadget/me over the Noise
+             session and show the agent's name on the status display. Only
+-            display backends (and the C3's text OLED) can show it, so it is
++            display backends (and the text OLEDs) can show it, so it is
+             off for LED-only builds.
+ 
+     config HOMEHUB_TUNNEL
+@@ -653,7 +653,8 @@ menu "ESP32 Device SDK"
+             The Waveshare ESP32-S3-ePaper-1.54G and the OLIGHKER 4.2 inch
+             e-paper board do the same in four colours.
+             The ESP32-C3 with a 0.42 inch OLED shows the status and the
+-            agent's name as text. The M5Stack CoreMatrix shows it as a
++            agent's name as text, and so does the XH-S3E-AI's 0.96 inch
++            OLED at its full 128x64. The M5Stack CoreMatrix shows it as a
+             picture on its 16x16 white LED matrix.
+             Boards with the full UI have no status LED; their screen shows Link's pairing
+             and connection state instead.
+@@ -731,6 +732,10 @@ menu "ESP32 Device SDK"
+             bool "ESP32-C3 0.42 inch SSD1306 OLED (72x40 text status)"
+             depends on IDF_TARGET_ESP32C3
+ 
++        config HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
++            bool "XH-S3E-AI 0.96 inch SSD1306 OLED (128x64 text status)"
++            depends on IDF_TARGET_ESP32S3
++
+         config HOMEHUB_LED_BACKEND_NONE
+             bool "No status LED"
+     endchoice
+@@ -831,6 +836,10 @@ menu "ESP32 Device SDK"
+             bool "Waveshare ESP32-S3-ePaper-1.54G"
+             depends on IDF_TARGET_ESP32S3
+ 
++        config HOMEHUB_VOICE_BOARD_XH_S3E_AI
++            bool "XH-S3E-AI (ESP32-S3-N16R8, codec-less I2S mic and speaker)"
++            depends on IDF_TARGET_ESP32S3
++
+     endchoice
+ 
+     config HOMEHUB_SENSECAP_SENSORS
+diff --git a/esp32/main/led_status.c b/esp32/main/led_status.c
+index 2ececdf..b5afe6f 100644
+--- a/esp32/main/led_status.c
++++ b/esp32/main/led_status.c
+@@ -38,7 +38,7 @@
+ #elif CONFIG_HOMEHUB_LED_BACKEND_VOICE_RING || CONFIG_HOMEHUB_LED_BACKEND_RESPEAKER_LITE
+ #include "driver/gpio.h"
+ #include "led_strip.h"
+-#elif CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306
++#elif CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306 || CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+ #include "driver/i2c_master.h"
+ #include "pixel_font.h"
+ #elif CONFIG_HOMEHUB_DISPLAY
+@@ -128,6 +128,8 @@ static const char *TAG = "link.led";
+ // name as text, no status LED. The visible 72x40 pixels sit at column 30,
+ // row 14 of the controller's 128x64 RAM (u8g2's 72x40 offsets).
+ #define OLED_NAME         "SSD1306 72x40"
++#define OLED_SEG_REMAP_CMD 0xA0
++#define OLED_COM_SCAN_CMD  0xC0
+ #define OLED_I2C_ADDR     0x3C
+ #define OLED_PIN_SDA      5
+ #define OLED_PIN_SCL      6
+@@ -148,6 +150,37 @@ static const char *TAG = "link.led";
+ #define OLED_LINES        4
+ _Static_assert(OLED_COL_OFFSET + OLED_WIDTH <= 128, "OLED window past column 127");
+ _Static_assert(OLED_FIRST_PAGE + OLED_XFER_PAGES <= 8, "OLED window past page 7");
++_Static_assert((OLED_LINES - 1) * OLED_LINE_H + PIXEL_FONT_HEIGHT <= OLED_HEIGHT,
++               "OLED text lines past the bottom row");
++#elif CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
++// XH-S3E-AI with a 0.96 inch SSD1306 OLED on I2C: the full 128x64 panel
++// shows the status and the agent's name as text, no status LED. The
++// vendor firmware mirrors both axes (DISPLAY_MIRROR_X/Y in xiaozhi-esp32's
++// bread-compact-wifi config), so segment remap and COM scan are flipped
++// against the C3 panel's reset values.
++#define OLED_NAME         "SSD1306 128x64"
++#define OLED_SEG_REMAP_CMD 0xA1
++#define OLED_COM_SCAN_CMD  0xC8
++#define OLED_I2C_ADDR     0x3C
++#define OLED_PIN_SDA      41
++#define OLED_PIN_SCL      42
++#define OLED_I2C_FREQ_HZ  400000
++#define OLED_WIDTH        128
++#define OLED_HEIGHT       64
++#define OLED_COL_OFFSET   0
++#define OLED_ROW_OFFSET   0
++#define OLED_PAGES        (OLED_HEIGHT / 8)
++#define OLED_ROW_SHIFT    (OLED_ROW_OFFSET % 8)
++#define OLED_FIRST_PAGE   (OLED_ROW_OFFSET / 8)
++// Rows that don't start on a page boundary spill into one more page.
++#define OLED_XFER_PAGES   (OLED_PAGES + (OLED_ROW_SHIFT ? 1 : 0))
++// Six lines of 21 characters: the status on the first two, the name below.
++#define OLED_CHAR_W       (PIXEL_FONT_WIDTH + 1)
++#define OLED_LINE_H       10
++#define OLED_COLS         (OLED_WIDTH / OLED_CHAR_W)
++#define OLED_LINES        6
++_Static_assert(OLED_COL_OFFSET + OLED_WIDTH <= 128, "OLED window past column 127");
++_Static_assert(OLED_FIRST_PAGE + OLED_XFER_PAGES <= 8, "OLED window past page 7");
+ _Static_assert((OLED_LINES - 1) * OLED_LINE_H + PIXEL_FONT_HEIGHT <= OLED_HEIGHT,
+                "OLED text lines past the bottom row");
+ #elif CONFIG_HOMEHUB_LED_BACKEND_IDEASPARK_ST7789
+@@ -504,7 +537,7 @@ static bool led_hw_init(void) {
+     ESP_LOGI(TAG, "LED status ready: %d addressable LED(s) (GPIO=%d)", RING_LEDS, RING_GPIO);
+     return true;
+ }
+-#elif CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306
++#elif CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306 || CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+ // The LED task does all the drawing, so nothing here needs a lock.
+ static i2c_master_dev_handle_t s_oled = NULL;
+ // One bit per pixel, page-major like the SSD1306: bit 0 is the top row.
+@@ -513,7 +546,9 @@ static uint8_t s_oled_fb[OLED_PAGES * OLED_WIDTH];
+ // the next status frame tries again.
+ static bool s_oled_dirty = false;
+ static bool s_oled_failed = false;
++#if !CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+ static const char *s_oled_status = NULL;
++#endif
+ 
+ static esp_err_t oled_cmds(const uint8_t *cmds, size_t n) {
+     uint8_t buf[32];
+@@ -625,8 +660,10 @@ static const char *const OLED_LABELS[] = {
+     [LED_STATE_ATTESTATION_FAILED]       = "VM check failed",
+ };
+ 
++#if !CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+ // Called by the LED task every frame: the status as words, since an OLED has
+-// no colours. Retries a failed write.
++// no colours. Retries a failed write. The XH-S3E-AI draws oled_show_frame
++// instead (below), so this is compiled out there.
+ static void oled_show_state(led_state_t state) {
+     const char *label = (unsigned)state < sizeof(OLED_LABELS) / sizeof(OLED_LABELS[0])
+                         && OLED_LABELS[state] ? OLED_LABELS[state] : "";
+@@ -636,6 +673,182 @@ static void oled_show_state(led_state_t state) {
+     }
+     oled_flush();
+ }
++#endif // !CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
++
++#if CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
++/* The XH-S3E-AI's 128x64 layout, refreshed: the agent's name is a header
++ * on line 0 over a rule (led_hw_set_title below), the connection status
++ * sits on lines 2-3, the voice state with a level bar on line 4, and a
++ * footer on line 5 names the link and spins while the state is a busy
++ * one. The C3 panel (72x40, four lines) keeps the plain layout above:
++ * none of this is compiled for it. The LED task's 200 ms frame is the
++ * animation clock; lines redraw only when their content changes, apart
++ * from the level bar, which tracks the microphone. */
++
++static void oled_px(int x, int y) {
++    if (x < 0 || x >= OLED_WIDTH || y < 0 || y >= OLED_HEIGHT) return;
++    s_oled_fb[(y / 8) * OLED_WIDTH + x] |= 1 << (y % 8);
++    s_oled_dirty = true;
++}
++
++static void oled_hline(int y) {
++    for (int x = 0; x < OLED_WIDTH; x++) oled_px(x, y);
++}
++
++/* An outline bar over a line's glyph rows, filled to frac. */
++static void oled_bar(int line, int x0, int w, float frac) {
++    int y0 = line * OLED_LINE_H;
++    if (frac < 0) frac = 0;
++    if (frac > 1) frac = 1;
++    for (int x = 0; x < w; x++) {
++        oled_px(x0 + x, y0);
++        oled_px(x0 + x, y0 + PIXEL_FONT_HEIGHT - 1);
++    }
++    for (int y = 0; y < PIXEL_FONT_HEIGHT; y++) {
++        oled_px(x0, y0 + y);
++        oled_px(x0 + w - 1, y0 + y);
++    }
++    int fill = (int)((w - 4) * frac);
++    for (int x = 0; x < fill; x++) {
++        for (int y = 2; y < PIXEL_FONT_HEIGHT - 2; y++) oled_px(x0 + 2 + x, y0 + y);
++    }
++}
++
++/* Redraw a line only when its text changes. Code that draws on a line
++ * directly (the volume and level bars) invalidates its entry, so a
++ * later oled_set_line never skips a line that was drawn over. */
++static char s_oled_line_cache[OLED_LINES][OLED_COLS + 1];
++
++static void oled_set_line(int line, const char *text) {
++    if (strcmp(s_oled_line_cache[line], text) == 0) return;
++    strlcpy(s_oled_line_cache[line], text, sizeof(s_oled_line_cache[line]));
++    oled_clear_lines(line, 1);
++    oled_draw_line(line, text, (int)strlen(text));
++}
++
++static bool oled_state_busy(led_state_t state) {
++    switch (state) {
++        case LED_STATE_BOOT:
++        case LED_STATE_BLE_ADVERTISING:
++        case LED_STATE_BLE_CONNECTED:
++        case LED_STATE_PAIRING_CONFIRM_REQUIRED:
++        case LED_STATE_WIFI_CONNECTING:
++        case LED_STATE_WIFI_CONNECTED:
++        case LED_STATE_AUTH_OK:
++        case LED_STATE_VM_SWITCHING:
++        case LED_STATE_VM_OK:
++        case LED_STATE_WS_DISCONNECTED:
++        case LED_STATE_DEVICE_AUTH_UNAVAILABLE:
++            return true;
++        default:
++            return false;
++    }
++}
++
++static const char *oled_state_link(led_state_t state) {
++    switch (state) {
++        case LED_STATE_BOOT: return "Muse Gadget";
++        case LED_STATE_WIFI_CONNECTING:
++        case LED_STATE_WIFI_CONNECTED:
++        case LED_STATE_AUTH_OK:
++        case LED_STATE_VM_SWITCHING:
++        case LED_STATE_VM_OK:
++        case LED_STATE_WS_DISCONNECTED:
++        case LED_STATE_DEVICE_AUTH_UNAVAILABLE: return "Wi-Fi";
++        case LED_STATE_WS_CONNECTED: return "Wi-Fi linked";
++        case LED_STATE_BLE_ADVERTISING:
++        case LED_STATE_BLE_CONNECTED:
++        case LED_STATE_PAIRING_CONFIRM_REQUIRED:
++        case LED_STATE_SETUP_IDLE:
++        case LED_STATE_UNPAIRED:
++        case LED_STATE_DEVICE_RELINK_NEEDED: return "Bluetooth";
++        default: return "";
++    }
++}
++
++static void oled_show_frame(led_state_t state) {
++    static const char *last_label = NULL;
++    static int frame = 0;
++    static bool voice_shown = false;
++    frame++;
++
++    const char *label = (unsigned)state < sizeof(OLED_LABELS) / sizeof(OLED_LABELS[0])
++                        && OLED_LABELS[state] ? OLED_LABELS[state] : "";
++    if (label != last_label) {
++        last_label = label;
++        oled_draw_wrapped(2, label);
++    }
++
++#if CONFIG_HOMEHUB_VOICE
++    led_voice_t voice;
++    float level;
++    int volume;
++    bool show_volume;
++    xSemaphoreTake(s_mutex, portMAX_DELAY);
++    voice = s_voice;
++    level = s_level;
++    volume = s_volume;
++    show_volume = esp_timer_get_time() < s_volume_until;
++    xSemaphoreGive(s_mutex);
++
++    if (show_volume) {
++        char text[OLED_COLS + 1];
++        snprintf(text, sizeof(text), "Vol %d%%", volume);
++        oled_clear_lines(4, 1);
++        oled_draw_line(4, text, (int)strlen(text));
++        oled_bar(4, 54, OLED_WIDTH - 54, volume / 100.0f);
++        s_oled_line_cache[4][0] = '\0';
++        voice_shown = true;
++    } else if (voice != LED_VOICE_IDLE) {
++        const char *word = NULL;
++        bool dots = false;
++        float bar = -1;
++        switch (voice) {
++            case LED_VOICE_LISTENING: word = "Listening"; bar = level; break;
++            case LED_VOICE_TRANSCRIBING: word = "Transcribing"; break;
++            case LED_VOICE_THINKING: word = "Thinking"; dots = true; break;
++            case LED_VOICE_BUFFERING: word = "Buffering"; dots = true; break;
++            case LED_VOICE_SPEAKING: word = "Speaking"; break;
++            case LED_VOICE_ERROR: word = "Voice error"; break;
++            default: break;
++        }
++        if (word) {
++            char text[OLED_COLS + 1];
++            if (dots) snprintf(text, sizeof(text), "%s%.*s", word, (frame / 2) % 4, "...");
++            else strlcpy(text, word, sizeof(text));
++            bool animated = dots || bar >= 0;
++            if (animated) {
++                oled_clear_lines(4, 1);
++                oled_draw_line(4, text, (int)strlen(text));
++                s_oled_line_cache[4][0] = '\0';
++            } else {
++                oled_set_line(4, text);
++            }
++            if (bar >= 0) oled_bar(4, 72, OLED_WIDTH - 72, bar);
++            voice_shown = true;
++        }
++    } else if (voice_shown) {
++        oled_clear_lines(4, 1);
++        s_oled_line_cache[4][0] = '\0';
++        voice_shown = false;
++    }
++#endif
++
++    /* The footer: the link in words, and a spinner at the right edge
++     * while the state is a busy one (boot included). */
++    char foot[OLED_COLS + 1];
++    memset(foot, ' ', OLED_COLS);
++    foot[OLED_COLS] = '\0';
++    const char *link = oled_state_link(state);
++    memcpy(foot, link, strlen(link) < (size_t)OLED_COLS ? strlen(link) : (size_t)OLED_COLS);
++    if (oled_state_busy(state)) {
++        static const char spin[] = "|/-\\";
++        foot[OLED_COLS - 1] = spin[(frame / 2) % 4];
++    }
++    oled_set_line(5, foot);
++    oled_flush();
++}
++#endif // CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+ 
+ // The LED task draws the status from the state (oled_show_state) and skips
+ // the colour animations.
+@@ -644,7 +857,18 @@ static void led_hw_set_color(rgb_t c) {
+ }
+ 
+ static void led_hw_set_title(const char *text) {
++#if CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
++    /* The agent's name is the header: line 0 over a rule, so the status
++     * keeps lines 2-3 to itself. Names fit the 21 columns; a longer one
++     * is cut, as oled_draw_line always cut it. */
++    oled_clear_lines(0, 1);
++    if (text && text[0]) {
++        oled_draw_line(0, text, (int)strlen(text));
++        oled_hline(OLED_LINE_H - 1);
++    }
++#else
+     oled_draw_wrapped(2, text ? text : "");
++#endif
+     oled_flush();
+ }
+ 
+@@ -665,9 +889,10 @@ static bool led_hw_init(void) {
+     i2c_master_bus_handle_t bus = NULL;
+     esp_err_t err = i2c_new_master_bus(&bus_cfg, &bus);
+     if (err == ESP_OK) err = i2c_master_bus_add_device(bus, &dev_cfg, &s_oled);
+-    // 128x64 controller. Segment remap and COM scan stay at their reset
+-    // values (A0, C0): the A1/C8 most SSD1306 modules use shows this panel
+-    // upside down.
++    // 128x64 controller. Each board's geometry block sets the segment
++    // remap and COM scan: the C3 panel takes the reset values (A0, C0),
++    // since the A1/C8 most SSD1306 modules use shows it upside down,
++    // while the XH-S3E-AI's vendor firmware mirrors both axes (A1, C8).
+     static const uint8_t init_seq[] = {
+         0xAE,        // display off
+         0xD5, 0x80,  // clock divide
+@@ -676,8 +901,8 @@ static bool led_hw_init(void) {
+         0x40,        // start line 0
+         0x8D, 0x14,  // charge pump on
+         0x20, 0x00,  // horizontal addressing
+-        0xA0,        // segment remap: SEG0 is column 0
+-        0xC0,        // COM scan normal
++        OLED_SEG_REMAP_CMD,  // segment remap
++        OLED_COM_SCAN_CMD,   // COM scan direction
+         0xDA, 0x12,  // COM pins
+         0x81, 0xCF,  // contrast
+         0xD9, 0xF1,  // pre-charge period
+@@ -1352,7 +1577,7 @@ static void led_hw_set_connected(void) {
+ }
+ #endif
+ 
+-#if !CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306
++#if !(CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306 || CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306)
+ static void led_hw_set_title(const char *text) {
+     (void)text;
+ }
+@@ -1518,11 +1743,15 @@ static void led_task(void *arg) {
+         xSemaphoreTake(s_mutex, portMAX_DELAY);
+         bool bench_due = s_bench && esp_timer_get_time() - s_bench_cue_us >= BENCH_CUE_US;
+         xSemaphoreGive(s_mutex);
+-#if CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306
++#if CONFIG_HOMEHUB_LED_BACKEND_C3_SSD1306 || CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
+         s_prompt_shown = prompting;   // the words show the confirm prompt at once
+         // Words, not colours: no breathing or blinking to wait out, so a new
+         // state shows within one frame.
++#if CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306
++        oled_show_frame(state);   // the refreshed 128x64 layout
++#else
+         oled_show_state(state);
++#endif
+         led_wait(200);
+         continue;
+ #endif
+diff --git a/esp32/main/voice.c b/esp32/main/voice.c
+index 596ef21..3ca146a 100644
+--- a/esp32/main/voice.c
++++ b/esp32/main/voice.c
+@@ -139,10 +139,24 @@ static bool pressed_again(TickType_t wait) {
+     return false;
+ }
+ 
++#if CONFIG_HOMEHUB_VOICE_BOARD_XH_S3E_AI
++// Samples captured before the release tail began (the press itself), set by
++// record() on the voice task; 0 until a release is seen. run_turn()
++// decides tap vs note from this on the XH-S3E-AI: the release tail
++// (RELEASE_TAIL_MS, 250 ms) is nearly CAPTURE_MIN_MS (300 ms), so deciding
++// from the capture total makes the tap branch unreachable there — tail plus
++// any real press (the button task polls at 50 ms) always reaches the note
++// threshold, and every tap arrived as a ~0.5 s note.
++static size_t s_press_samples;
++#endif
++
+ // Stream the microphone into the turn until release (plus a tail) or the
+ // limit. Returns the number of samples, 0 if the capture failed.
+ static size_t record(void) {
+     static int16_t chunk[CAPTURE_CHUNK];
++#if CONFIG_HOMEHUB_VOICE_BOARD_XH_S3E_AI
++    s_press_samples = 0;
++#endif
+     if (voice_board_mic_start() != ESP_OK) return 0;
+     size_t samples = 0;
+     int64_t stop_at = 0;
+@@ -150,6 +164,9 @@ static size_t record(void) {
+         voice_evt_t evt;
+         if (!stop_at && xQueueReceive(s_events, &evt, 0) == pdTRUE && evt == EVT_RELEASE) {
+             stop_at = esp_timer_get_time() + RELEASE_TAIL_MS * 1000LL;
++#if CONFIG_HOMEHUB_VOICE_BOARD_XH_S3E_AI
++            s_press_samples = samples;
++#endif
+         }
+         if (stop_at && esp_timer_get_time() >= stop_at) break;
+         int peak = 0;
+@@ -162,6 +179,9 @@ static size_t record(void) {
+     }
+     voice_board_mic_stop();
+     if (samples >= CAPTURE_MAX) ESP_LOGI(TAG, "capture limit reached");
++#if CONFIG_HOMEHUB_VOICE_BOARD_XH_S3E_AI
++    if (!stop_at) s_press_samples = samples;   // no release seen: it was all press
++#endif
+     return samples;
+ }
+ 
+@@ -507,7 +527,23 @@ static bool run_turn(void) {
+         led_status_set_voice(LED_VOICE_IDLE);
+         return false;
+     }
+-    if (samples < VOICE_MIC_RATE * CAPTURE_MIN_MS / 1000) {
++#if CONFIG_HOMEHUB_VOICE_BOARD_XH_S3E_AI
++    // Tap vs note is decided on the press itself, not the capture total (see
++    // s_press_samples): the tail stays in what a note sends, it just does not
++    // vote on what the press meant. The tap window is wider than
++    // CAPTURE_MIN_MS here (rev5): a deliberate finger tap on this small
++    // board routinely runs 300-500 ms, and every such tap arrived as a
++    // voice note instead of starting the call whose speech is the only
++    // audio this SDK plays. A note now needs a hold past 500 ms.
++#define XH_TAP_MAX_MS 500
++    size_t deciding = s_press_samples;
++    ESP_LOGI(TAG, "press %ums -> %s", (unsigned)(deciding * 1000 / VOICE_MIC_RATE),
++             deciding < VOICE_MIC_RATE * XH_TAP_MAX_MS / 1000 ? "tap (call)" : "note");
++    if (deciding < VOICE_MIC_RATE * XH_TAP_MAX_MS / 1000) {
++#else
++    size_t deciding = samples;
++    if (deciding < VOICE_MIC_RATE * CAPTURE_MIN_MS / 1000) {
++#endif
+         muse_hatch_turn_cancel();
+         if (!samples) return fail("microphone unavailable");
+ #if CONFIG_MUSE_REALTIME_VOICE
+diff --git a/esp32/main/voice_board_select.cmake b/esp32/main/voice_board_select.cmake
+index fa59f4d..9aae04a 100644
+--- a/esp32/main/voice_board_select.cmake
++++ b/esp32/main/voice_board_select.cmake
+@@ -17,6 +17,7 @@ set(HOMEHUB_VOICE_BOARD_PRODUCTS
+     RESPEAKER_LITE
+     RESPEAKER_XVF3800
+     WAVESHARE_154G
++    XH_S3E_AI
+ )
+ 
+ set(HOMEHUB_VOICE_BOARD_SELECTED "")
+@@ -65,6 +66,12 @@ elseif(HOMEHUB_VOICE_BOARD_SELECTED STREQUAL "WAVESHARE_154G")
+     endif()
+     set(HOMEHUB_VOICE_BOARD_SOURCE "voice_board_waveshare_154g.c")
+     list(APPEND GADGET_REQUIRES esp_codec_dev)
++elseif(HOMEHUB_VOICE_BOARD_SELECTED STREQUAL "XH_S3E_AI")
++    if(NOT CONFIG_HOMEHUB_LED_BACKEND_XH_S3E_SSD1306)
++        message(FATAL_ERROR
++            "HOMEHUB_VOICE_BOARD_XH_S3E_AI requires HOMEHUB_LED_BACKEND_XH_S3E_SSD1306")
++    endif()
++    set(HOMEHUB_VOICE_BOARD_SOURCE "voice_board_xh_s3e_ai.c")
+ else()
+     message(FATAL_ERROR "HOMEHUB_VOICE_BOARD_${HOMEHUB_VOICE_BOARD_SELECTED} has no driver source")
+ endif()
+diff --git a/esp32/tools/board.sh b/esp32/tools/board.sh
+index cc2b7f5..c5b3824 100755
+--- a/esp32/tools/board.sh
++++ b/esp32/tools/board.sh
+@@ -57,12 +57,14 @@
+ #              Waveshare ESP32-S3-ePaper-1.54G with a 200x200 four-colour e-paper
+ #   waveshare-s3-lcd-35
+ #              Waveshare ESP32-S3-Touch-LCD-3.5 with a 320x480 status screen
++#   xh-s3e-ai  XH-S3E-AI (ESP32-S3-N16R8) with a 128x64 OLED text status
++#              screen and push-to-talk voice
+ #
+ # The action defaults to build. Without PORT, flash and monitor use the only
+ # matching serial port, if there is exactly one.
+ set -euo pipefail
+ 
+-usage() { sed -n '16,62p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
++usage() { sed -n '16,64p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+ 
+ [ $# -ge 1 ] || usage 2
+ case "$1" in -h|--help) usage ;; esac
+@@ -143,6 +145,13 @@ case "$BOARD" in
+     # USB-to-UART port works too; pass it explicitly.
+     PORTS="/dev/cu.usbmodem* /dev/ttyACM*"
+     ;;
++  xh-s3e-ai)
++    TARGET=esp32s3
++    DEFAULTS="$DEFAULTS;devices/sdkconfig.$BOARD"
++    # The S3's own USB-Serial-JTAG, which looks like a DevKitC-1's; check
++    # which board is on the port before flashing.
++    PORTS="/dev/cu.usbmodem* /dev/ttyACM*"
++    ;;
+   waveshare-s3-epaper-154|waveshare-s3-epaper-154g|waveshare-s3-lcd-35)
+     TARGET=esp32s3
+     DEFAULTS="$DEFAULTS;devices/sdkconfig.$BOARD"
